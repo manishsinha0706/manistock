@@ -94,6 +94,28 @@ Terms used in the app, what they mean, and why they are there.
 | Settings | Pydantic Settings, loaded from `.env` |
 | Cache and jobs | Redis 7 (response cache, health cache, Celery broker) |
 
+### What each tool does
+
+| Tool | What it does | Its job in this app |
+|---|---|---|
+| **Next.js** | A React framework that builds the web pages and serves them. | Renders every page: scanner, stock detail, My Stocks, backtest. |
+| **React** | A library for building screens from reusable components. | Updates only the parts of a page that change, such as the options expiry dropdown. |
+| **Tailwind CSS** | Styling through small utility classes. | Styles the layout, colours, and the print-friendly PDF view. |
+| **Recharts** | A charting library for React. | Draws the pie chart of portfolio allocation. |
+| **lightweight-charts** | A fast financial charting library. | Draws the candlestick price chart with moving averages and bands. |
+| **FastAPI** | A Python web framework that exposes API endpoints. | Receives requests from the frontend and returns data, for example `/api/stocks/{ticker}`. |
+| **Uvicorn** | The server that runs the FastAPI app. | Listens on port 8000 and passes requests to FastAPI. |
+| **Pydantic** | Checks and describes data shapes in Python. | Validates request bodies (such as a new watchlist item) and reads settings from `.env`. |
+| **SQLAlchemy** | A Python library that maps tables to Python classes. | Reads and writes holdings, watchlist items and stored prices without raw SQL. |
+| **asyncpg** | The driver that lets Python talk to PostgreSQL without waiting. | Carries the app's database queries. |
+| **psycopg2** | The synchronous PostgreSQL driver. | Used by tools that cannot run async, such as Alembic. |
+| **PostgreSQL** | A database that stores data in tables. | Keeps your holdings, watchlist and historical prices so they survive restarts. |
+| **Alembic** | A tool for changing database tables in controlled steps. | Installed for future schema changes. The app does not use it yet. |
+| **Redis** | A very fast in-memory store. | Caches market data and API results so repeat requests are quick. |
+| **Celery** | A job runner that works through a queue. | Set up for background tasks. The core app does not depend on it. |
+| **yfinance** | A Python library that downloads free Yahoo Finance data. | Supplies prices, company profiles, and options and futures data. |
+| **Docker and Docker Compose** | Run each service in its own container. | Start PostgreSQL, Redis, the backend and the frontend with one command. |
+
 ## Project layout
 
 ```
