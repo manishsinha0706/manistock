@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 15, 23, 42;
+  --background-rgb: 248, 250, 252;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: rgb(var(--background-rgb));
+}
+
+/* ── Print / PDF styles ─────────────────────────────────────────────────── */
+@media print {
+  /* Page setup */
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  body {
+    background: white !important;
+    font-size: 11px;
+    color: #1e293b;
+  }
+
+  /* Hide interactive / nav elements */
+  header,
+  nav,
+  .print\:hidden,
+  [class*="bottom-0"],        /* bottom nav */
+  [class*="sticky"],          /* sticky header */
+  button,
+  select,
+  input {
+    display: none !important;
+  }
+
+  /* Show print-only elements */
+  .print\:block { display: block !important; }
+
+  /* Avoid page breaks inside cards */
+  .rounded-xl,
+  .rounded-lg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Strip shadows and simplify borders */
+  .shadow-sm, .shadow { box-shadow: none !important; }
+  .bg-slate-50 { background: #f8fafc !important; }
+
+  /* Chart section — hide entirely (canvas won't render in PDF) */
+  [class*="bg-slate-900"],
+  [class*="bg-slate-800"] {
+    display: none !important;
+  }
+
+  /* Ensure font colours print */
+  .text-green-600 { color: #16a34a !important; }
+  .text-red-600, .text-red-500 { color: #dc2626 !important; }
+  .text-blue-600 { color: #2563eb !important; }
+  .text-amber-700 { color: #b45309 !important; }
+
+  /* Keep layout readable at A4 width */
+  .max-w-7xl { max-width: 100% !important; }
+  .grid-cols-3, .sm\:grid-cols-3 { grid-template-columns: repeat(3, 1fr) !important; }
+  .lg\:grid-cols-5 { grid-template-columns: repeat(4, 1fr) !important; }
+}
