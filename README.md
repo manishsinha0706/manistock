@@ -88,8 +88,11 @@ Terms used in the app, what they mean, and why they are there.
 | Frontend | Next.js 14 (App Router), React 18, Tailwind CSS, Recharts, lightweight-charts |
 | Backend | FastAPI, SQLAlchemy (async), Pydantic 2, Celery, Redis |
 | Data | yfinance (default market data), optional mock provider |
-| Database | SQLite for local runs; PostgreSQL 16 in Docker |
-| Cache and jobs | Redis 7, Celery |
+| Database | PostgreSQL 16 (required) |
+| ORM | SQLAlchemy 2.0 (async), with the `asyncpg` driver for the app and `psycopg2` for sync use |
+| Migrations | Alembic is installed; tables are created at startup (see Database) |
+| Settings | Pydantic Settings, loaded from `.env` |
+| Cache and jobs | Redis 7 (response cache, health cache, Celery broker) |
 
 ## Project layout
 
@@ -114,7 +117,8 @@ ymani_agent1/
 - Python 3.11
 - Node.js 18 or newer, with npm
 - Git
-- Optional: Docker Desktop (for the full stack with Postgres and Redis)
+- PostgreSQL 16, or Docker Desktop to run it in a container (recommended)
+- Redis 7, or Docker Desktop to run it in a container
 
 ## Setup
 
@@ -128,14 +132,35 @@ cp .env.example .env
 
 Open `.env` and check these values:
 
+- `DATABASE_URL`: `postgresql+asyncpg://marketpulse:<password>@localhost:5432/marketpulse`
+- `DATABASE_URL_SYNC`: `postgresql+psycopg2://marketpulse:<password>@localhost:5432/marketpulse`
+- `REDIS_URL`: `redis://localhost:6379/0`
+- `CELERY_BROKER_URL` and `CELERY_RESULT_BACKEND`: `redis://localhost:6379/1` and `redis://localhost:6379/2`
 - `MARKET_DATA_PROVIDER`: `yfinance` for real data, or `mock` to run without internet data
 - `NEXT_PUBLIC_API_BASE_URL`: `http://localhost:8000` when running locally
 - `CORS_ORIGINS`: must include `http://localhost:3000`
 - `YOUTUBE_API_KEY`: optional. Leave blank to disable YouTube mentions
 
+The defaults in `.env.example` point at the Docker host names `db` and `redis`. Change them to `localhost` for a local run outside Docker.
+
 `.env` holds local settings and is git-ignored. Do not commit it.
 
-### 2. Run the backend
+### 2. Start PostgreSQL and Redis
+
+Easiest: run only the two services from Docker.
+
+```bash
+docker compose up -d db redis
+```
+
+Without Docker, install PostgreSQL 16 and Redis 7 locally, then create the database and user that match `DATABASE_URL`:
+
+```bash
+createuser -P marketpulse          # set the password from .env
+createdb -O marketpulse marketpulse
+```
+
+### 3. Run the backend
 
 ```bash
 cd backend
@@ -150,9 +175,9 @@ Check it is running:
 - API health: http://localhost:8000/health
 - Interactive API docs: http://localhost:8000/docs
 
-The database tables are created on startup.
+The database tables are created on startup (see [Database](#database)).
 
-### 3. Run the frontend
+### 4. Run the frontend
 
 In a new terminal:
 
@@ -174,6 +199,42 @@ docker compose up --build          # first run
 docker compose up                  # later runs
 docker compose down -v             # stop and remove volumes
 ```
+
+## Database
+
+The app uses **PostgreSQL 16** through **SQLAlchemy 2.0** in async mode. There is no SQLite fallback.
+
+| Piece | Where | What it does |
+|---|---|---|
+| Engine and sessions | `backend/app/db/session.py` | Creates one async connection pool to Postgres (`pool_pre_ping` drops dead connections). Each request gets its own session, closed when the request ends. |
+| Table creation | `backend/app/db/init_db.py` | Runs at startup. Calls `create_all` (creates missing tables) and adds any missing columns. |
+| Models | `backend/app/models/` | SQLAlchemy models: `user_holdings`, `user_watchlist_items`, `historical_prices`, `technical_indicators`, `daily_stock_scores`, `securities`. |
+| Settings | `backend/app/config.py` | Reads `DATABASE_URL` and `DATABASE_URL_SYNC` from `.env`. |
+
+Why these choices:
+
+- **PostgreSQL**: reliable for money-related data such as holdings, cost basis and watchlist targets. It handles concurrent requests well and runs the same way locally and in Docker.
+- **SQLAlchemy 2.0 async**: the API is async (FastAPI), so database calls must not block. The ORM turns Python models into tables and queries without hand-written SQL.
+- **asyncpg**: the fast async driver the app uses while serving requests.
+- **psycopg2**: the synchronous driver, kept for tools that cannot use async, such as Alembic.
+- **Alembic**: installed for schema migrations. The app does not yet keep a migration history; it relies on `create_all` plus `ADD COLUMN IF NOT EXISTS` at startup. Adding a new column to an existing table needs an entry in `init_db.py`, or a proper Alembic migration.
+- **Redis**: a fast in-memory store used for caching market data and API results (for example the health check, cached for 5 minutes), and as the queue for Celery background jobs. Redis data is temporary; anything that must survive a restart lives in Postgres.
+- **Celery**: background job runner, configured through the Redis broker. It is set up, but the core app does not depend on it to run.
+
+Useful commands:
+
+```bash
+# Connect to the database (Docker)
+docker compose exec db psql -U marketpulse -d marketpulse
+
+# List tables
+\dt
+
+# Check Redis
+docker compose exec redis redis-cli ping      # replies PONG
+```
+
+To reset all data, stop the stack and remove the volumes: `docker compose down -v`. This deletes holdings and watchlist entries.
 
 ## Tests
 
