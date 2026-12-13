@@ -19,6 +19,68 @@ A stock analysis tool for US and Indian (NSE) equities. It scans for momentum, s
   - Macro bets and portfolio analysis
 - **Backtest, alerts, learn, and market pages**
 
+## Terminology
+
+Terms used in the app, what they mean, and why they are there.
+
+### Scores and signals
+
+| Term | What it means | Why it matters |
+|---|---|---|
+| **Momentum score** (0–100) | Combines price momentum, relative strength vs. the market, trend quality and volume confirmation. Penalties apply when price is below the 200-day average. | One number to rank stocks. Higher means the trend is stronger. |
+| **Thesis status** | Intact (score ≥ 60), Under Review (≥ 45), Weakening (≥ 30), Broken (< 30). | Tells you whether the reason you bought a stock still holds. |
+| **Market regime** | Overall market condition (for example risk-on or risk-off), based on index trends. | Momentum trades work worse in some market conditions, so this shows when to be careful. |
+| **Relative strength** | How the stock performed against the market over recent months. | Strong stocks in a weak market are often the best to hold. |
+| **RSI (14-day)** | Relative Strength Index. Above 70 is often overbought; below 30 is often oversold. | Shows whether a move may be stretched and due for a pause. |
+| **Moving averages (20/50/200-day)** | Average closing price over the last 20, 50 or 200 trading days. | Price above them suggests an uptrend. The 200-day line is the long-term trend marker. |
+| **Bollinger Bands** | Bands 2 standard deviations around the 20-day average. | Shows how wide price swings are and when price is unusually high or low. |
+| **Annualised volatility** | How much the price typically moves in a year, as a percentage. | Higher volatility means bigger swings and a need for smaller position sizes. |
+| **Relative volume** | Today's volume divided by the average. Above 1 means heavier trading than usual. | Big moves on high volume are more reliable. |
+
+### Entry, exit and risk
+
+| Term | What it means | Why it matters |
+|---|---|---|
+| **Entry setup** | A price pattern that suggests a buy point. Types: Breakout (price clears resistance), Pullback (price returns to a moving average), Base Building (price consolidates). | Gives a specific price to buy at, instead of guessing. |
+| **Entry price** | The suggested buy level from the setup. | The price you plan to pay. |
+| **Invalidation / stop-loss** | The price where the setup is wrong. | Limits your loss. Exit if price closes below it. |
+| **Key support / resistance** | Nearby price floors and ceilings from recent swing highs and lows (plus 52-week high and low). | Shows where price has reacted before, which helps set stops and targets. |
+| **ATR (14-day)** | Average True Range: the typical daily price range. | Measures normal daily movement, so stops are not set too tight. |
+| **ATR stop** | Current price minus 2 × ATR. | A common, volatility-based stop. |
+| **Chandelier exit** | 22-day high minus 3 × ATR. It moves up as price rises. | A trailing stop that locks in gains while letting the trend run. |
+| **Risk if entered** | Percentage drop from entry to the invalidation level. | Shows how much you could lose on the trade before you buy. |
+| **Position sizing** | Shares = amount to invest ÷ entry price. Max loss = shares × (entry − stop). | Keeps each trade's loss to an amount you can accept. |
+| **Max loss if stop hit** | The most you lose if the stop is triggered. | Helps you decide whether the trade is worth taking. |
+
+### Options and futures
+
+| Term | What it means | Why it matters |
+|---|---|---|
+| **Expiry** | The date an option contract ends. | Options lose their value after expiry, so the date matters. |
+| **Calls / Puts** | Calls profit when price rises; puts profit when it falls. | The two sides of the options chain. |
+| **ITM / ATM** | In the money (the strike is already favourable) / at the money (strike ≈ current price). | Indicates how much of the option's price is real value. |
+| **Strike** | The price at which the option can be exercised. | The level the option is built around. |
+| **Bid / Ask** | The best price buyers offer / the best price sellers accept. | The gap (spread) is the cost of trading the option. |
+| **IV (implied volatility)** | The market's expectation of future movement, as a percentage. | High IV makes options expensive. |
+| **Open interest (OI)** | The number of open contracts. | Higher OI means more liquidity, so buying and selling is easier. |
+| **Volume** | Contracts traded that day. | Shows current activity. |
+| **P/C ratio** | Put volume ÷ call volume. | Above 1 suggests more bearish positioning. |
+| **Call / Put wall** | Strikes with the highest open interest. | Often act as support or resistance near expiry. |
+| **Safe Bet** | Flag on an option that is in the money or near the money, with IV under 60%, open interest over 200, and a bid-ask spread under 15% of the mid price. | A screen for liquid, reasonably priced options. It is a filter, not a recommendation. |
+| **Futures** | A contract to buy or sell at a set price on a future date. | Shows the market's expected forward price. |
+
+### Holdings and watchlist
+
+| Term | What it means | Why it matters |
+|---|---|---|
+| **Holding** | A stock you own: shares, cost basis and purchase date. | Lets the app track your gain or loss. |
+| **Cost basis** | The average price you paid per share. | The reference for gain or loss. |
+| **Verdict** (Hold, Add, Watch, Trim, Exit) | Recommendation for each holding, from its score and gain or loss. Trim means reduce; Exit means close the position. | A quick action for each position. Not financial advice. |
+| **5-year outlook** (Bullish, Neutral, Cautious) | Long-term view based on the stock's sector. | Helps judge whether a stock suits a multi-year hold. |
+| **Watchlist** | Stocks you are tracking but do not own yet, with a target entry and stop. | Shows when a stock reaches your buy zone, without you checking every day. |
+| **Distance to entry** | Percentage between current price and target entry. Zero or below means in the buy zone. | Shows how close a watched stock is to your entry. |
+| **Portfolio risk / allocation** | Each position's share of total portfolio value. | Warns if one stock or sector is too large a share. |
+
 ## Tech stack
 
 | Layer | Technology |
