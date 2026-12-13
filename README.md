@@ -59,8 +59,8 @@ ymani_agent1/
 ### 1. Clone and configure
 
 ```bash
-git clone https://github.com/manishsinha0706/manistockscanner.git
-cd manistockscanner
+git clone https://github.com/manishsinha0706/manistock.git
+cd manistock
 cp .env.example .env
 ```
 
