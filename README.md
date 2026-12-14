@@ -96,25 +96,25 @@ Terms used in the app, what they mean, and why they are there.
 
 ### What each tool does
 
-| Tool | What it does | Its job in this app |
-|---|---|---|
-| **Next.js** | A React framework that builds the web pages and serves them. | Renders every page: scanner, stock detail, My Stocks, backtest. |
-| **React** | A library for building screens from reusable components. | Updates only the parts of a page that change, such as the options expiry dropdown. |
-| **Tailwind CSS** | Styling through small utility classes. | Styles the layout, colours, and the print-friendly PDF view. |
-| **Recharts** | A charting library for React. | Draws the pie chart of portfolio allocation. |
-| **lightweight-charts** | A fast financial charting library. | Draws the candlestick price chart with moving averages and bands. |
-| **FastAPI** | A Python web framework that exposes API endpoints. | Receives requests from the frontend and returns data, for example `/api/stocks/{ticker}`. |
-| **Uvicorn** | The server that runs the FastAPI app. | Listens on port 8000 and passes requests to FastAPI. |
-| **Pydantic** | Checks and describes data shapes in Python. | Validates request bodies (such as a new watchlist item) and reads settings from `.env`. |
-| **SQLAlchemy** | A Python library that maps tables to Python classes. | Reads and writes holdings, watchlist items and stored prices without raw SQL. |
-| **asyncpg** | The driver that lets Python talk to PostgreSQL without waiting. | Carries the app's database queries. |
-| **psycopg2** | The synchronous PostgreSQL driver. | Used by tools that cannot run async, such as Alembic. |
-| **PostgreSQL** | A database that stores data in tables. | Keeps your holdings, watchlist and historical prices so they survive restarts. |
-| **Alembic** | A tool for changing database tables in controlled steps. | Installed for future schema changes. The app does not use it yet. |
-| **Redis** | A very fast in-memory store. | Caches market data and API results so repeat requests are quick. |
-| **Celery** | A job runner that works through a queue. | Set up for background tasks. The core app does not depend on it. |
-| **yfinance** | A Python library that downloads free Yahoo Finance data. | Supplies prices, company profiles, and options and futures data. |
-| **Docker and Docker Compose** | Run each service in its own container. | Start PostgreSQL, Redis, the backend and the frontend with one command. |
+| Tool | What it does | Its job in this app | SAP analogy |
+|---|---|---|---|
+| **Next.js** | A React framework that builds the web pages and serves them. | Renders every page: scanner, stock detail, My Stocks, backtest. | Like the Fiori Launchpad and SAPUI5 app shell that hosts and renders every app screen. |
+| **React** | A library for building screens from reusable components. | Updates only the parts of a page that change, such as the options expiry dropdown. | Like reusable SAPUI5 custom controls, each refreshing only its own part of the screen. |
+| **Tailwind CSS** | Styling through small utility classes. | Styles the layout, colours, and the print-friendly PDF view. | Like the Fiori theme parameters, applied consistently across the whole app. |
+| **Recharts** | A charting library for React. | Draws the pie chart of portfolio allocation. | Like a standard VizFrame chart in a Fiori app. |
+| **lightweight-charts** | A fast financial charting library. | Draws the candlestick price chart with moving averages and bands. | Like a specialised analytics chart widget built for price data. |
+| **FastAPI** | A Python web framework that exposes API endpoints. | Receives requests from the frontend and returns data, for example `/api/stocks/{ticker}`. | Like SAP Gateway exposing OData services: each endpoint is a service the frontend calls. |
+| **Uvicorn** | The server that runs the FastAPI app. | Listens on port 8000 and passes requests to FastAPI. | Like the ICM (Internet Communication Manager) that receives HTTP requests and hands them to the application server. |
+| **Pydantic** | Checks and describes data shapes in Python. | Validates request bodies (such as a new watchlist item) and reads settings from `.env`. | Like DDIC data types and field checks that reject bad input before it reaches the logic. |
+| **SQLAlchemy** | A Python library that maps tables to Python classes. | Reads and writes holdings, watchlist items and stored prices without raw SQL. | Like CDS entities or Open SQL: you work with table-backed objects instead of hand-written SQL. |
+| **asyncpg** | The driver that lets Python talk to PostgreSQL without waiting. | Carries the app's database queries. | Like the database connection layer (DBCON / DBI) that carries SQL to the database. |
+| **psycopg2** | The synchronous PostgreSQL driver. | Used by tools that cannot run async, such as Alembic. | Like a blocking RFC call: the program waits for the answer before continuing. |
+| **PostgreSQL** | A database that stores data in tables. | Keeps your holdings, watchlist and historical prices so they survive restarts. | Like SAP HANA: the persistent database that holds the business tables. |
+| **Alembic** | A tool for changing database tables in controlled steps. | Installed for future schema changes. The app does not use it yet. | Like transport requests moving DDIC changes safely from one system to the next. |
+| **Redis** | A very fast in-memory store. | Caches market data and API results so repeat requests are quick. | Like SAP table buffering or shared memory: frequently read data kept in fast memory. |
+| **Celery** | A job runner that works through a queue. | Set up for background tasks. The core app does not depend on it. | Like background jobs scheduled in SM36/SM37, run outside the dialog session. |
+| **yfinance** | A Python library that downloads free Yahoo Finance data. | Supplies prices, company profiles, and options and futures data. | Like an external interface feed (IDoc or web service) bringing in data from an outside system. |
+| **Docker and Docker Compose** | Run each service in its own container. | Start PostgreSQL, Redis, the backend and the frontend with one command. | Like SAP Basis starting every instance of a landscape (database, ICM, app servers) together. |
 
 ## Project layout
 
